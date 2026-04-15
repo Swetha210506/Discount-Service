@@ -2,27 +2,33 @@
     agent any
 
     environment {
-        DOCKER_IMAGE = "swethasakthivel06/discountservice:latest" // CHANGE: all lowercase e.g. sabarishselva23/shoppingcart:latest
+        DOCKER_IMAGE = "swethasakthivel06/discountservice:latest"
     }
 
     stages {
         stage("Clone Repository") {
             steps {
                 git branch: "main",
-                    url: "https://github.com/Tythebuilder/YOUR-PROJECT-NAME.git" // CHANGE: your GitHub repo name e.g. shoppingcart
+                    url: "https://github.com/Swetha210506/Discount-Service.git"
             }
         }
 
         stage("Build with Maven") {
-            steps { bat "mvn clean package" }
+            steps {
+                bat "mvn clean package"
+            }
         }
 
         stage("Run JUnit Tests") {
-            steps { bat "mvn test" }
+            steps {
+                bat "mvn test"
+            }
         }
 
         stage("Build Docker Image") {
-            steps { bat "docker build -t %DOCKER_IMAGE% ." }
+            steps {
+                bat "docker build -t %DOCKER_IMAGE% ."
+            }
         }
 
         stage("Push to DockerHub") {
@@ -31,6 +37,7 @@
                     credentialsId: "dockerhub-creds",
                     passwordVariable: "DOCKER_PASS",
                     usernameVariable: "DOCKER_USER")]) {
+
                     bat "docker login -u %DOCKER_USER% -p %DOCKER_PASS%"
                     bat "docker push %DOCKER_IMAGE%"
                 }
@@ -40,7 +47,7 @@
         stage("Deploy to Kubernetes") {
             steps {
                 bat "kubectl apply -f deployment.yaml"
-                bat "kubectl rollout restart deployment/YOUR-PROJECT-NAME" // CHANGE: all lowercase e.g. shoppingcart
+                bat "kubectl rollout restart deployment/discount-service"
             }
         }
     }
