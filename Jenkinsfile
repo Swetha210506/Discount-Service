@@ -24,31 +24,5 @@
                 bat "mvn test"
             }
         }
-
-        stage("Build Docker Image") {
-            steps {
-                bat "docker build -t %DOCKER_IMAGE% ."
-            }
-        }
-
-        stage("Push to DockerHub") {
-            steps {
-                withCredentials([usernamePassword(
-                    credentialsId: "dockerhub-creds",
-                    passwordVariable: "DOCKER_PASS",
-                    usernameVariable: "DOCKER_USER")]) {
-
-                    bat "docker login -u %DOCKER_USER% -p %DOCKER_PASS%"
-                    bat "docker push %DOCKER_IMAGE%"
-                }
-            }
-        }
-
-        stage("Deploy to Kubernetes") {
-            steps {
-                bat "kubectl apply -f deployment.yaml"
-                bat "kubectl rollout restart deployment/discount-service"
-            }
-        }
     }
 }
