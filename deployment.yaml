@@ -1,0 +1,37 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: discountservice       # CHANGE: all lowercase e.g. shoppingcart
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app:   discountservice   # CHANGE: all lowercase e.g. shoppingcart
+  template:
+    metadata:
+      labels:
+        app: discountservice  # CHANGE: all lowercase e.g. shoppingcart
+    spec:
+      containers:
+      - name: discountservice  # CHANGE: all lowercase e.g. shoppingcart
+        image: sabarishselva23/discountservice:latest  # CHANGE: all lowercase e.g. sabarishselva23/shoppingcart:latest
+        imagePullPolicy: Always
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: discountservice-service  # CHANGE: all lowercase e.g. shoppingcart-service
+spec:
+  type: NodePort
+  selector:
+    app: discountservice         # CHANGE: all lowercase e.g. shoppingcart
+  ports:
+    - protocol: TCP
+      port: 8080
+      targetPort: 8080
+      # ⚠️ IMPORTANT: Change nodePort for EVERY new project to avoid conflict!
+      # 1st project (interest-calculator) → 30008
+      # 2nd project (shoppingcart)        → 30009
+      # 3rd project                       → 30010
+      # 4th project                       → 30011
+      nodePort: 30008
